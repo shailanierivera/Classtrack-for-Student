@@ -1,0 +1,10 @@
+{
+  "name": "ClassTrack Student",
+  "short_name": "ClassTrack",
+  "description": "Mark your attendance and recitation",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f0f4ff",
+  "theme_color": "#6366f1",
+  "orientation": "portrait"
+}

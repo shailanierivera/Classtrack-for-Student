@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="ClassTrack"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#6366f1"/>
+<link rel="manifest" href="manifest.json"/>
+<title>ClassTrack</title>
+<style>
+:root{
+  --accent:#6366f1;--accent-d:#4f52d4;--accent-bg:#eef0ff;
+  --green:#16a34a;--green-bg:#f0fdf4;--green-border:#86efac;
+  --red:#dc2626;--red-bg:#fef2f2;
+  --yellow:#d97706;--yellow-bg:#fffbeb;
+  --purple:#7c3aed;--purple-bg:#f5f3ff;
+  --blue:#2563eb;--blue-bg:#eff6ff;
+  --bg:#f0f4ff;--surface:#ffffff;--surface2:#f7f9ff;
+  --border:#e2e8f4;--border2:#c7d2ea;
+  --text:#0f172a;--muted:#64748b;--muted2:#94a3b8;
+  --font:'Plus Jakarta Sans',system-ui,sans-serif;
+  --mono:'DM Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:100dvh;}
+
+/* SCREENS */
+.screen{display:none;flex-direction:column;height:100%;overflow-y:auto;}
+.screen.active{display:flex;}
+
+/* ── SETUP SCREEN ── */
+.setup-screen{background:var(--accent);justify-content:center;align-items:center;padding:2rem 1.5rem;text-align:center;}
+.setup-logo{font-size:56px;margin-bottom:1rem;}
+.setup-title{font-size:28px;font-weight:800;color:#fff;margin-bottom:6px;}
+.setup-sub{font-size:14px;color:rgba(255,255,255,.7);margin-bottom:2rem;line-height:1.6;}
+.setup-card{background:#fff;border-radius:20px;padding:1.5rem;width:100%;max-width:380px;}
+.setup-card h3{font-size:15px;font-weight:700;margin-bottom:12px;color:var(--text);}
+.inp{width:100%;padding:13px 16px;background:var(--surface2);border:2px solid var(--border2);border-radius:12px;font-size:16px;font-family:var(--font);color:var(--text);margin-bottom:10px;-webkit-appearance:none;}
+.inp:focus{outline:none;border-color:var(--accent);}
+.btn-setup{width:100%;padding:15px;font-size:16px;font-weight:700;border-radius:12px;border:none;background:var(--accent);color:#fff;cursor:pointer;font-family:var(--font);}
+.hint-small{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5;}
+
+/* ── HOME SCREEN ── */
+.home-screen{background:var(--bg);}
+.home-header{background:var(--accent);padding:1.25rem 1.25rem 2.5rem;position:relative;overflow:hidden;}
+.home-header::after{content:'';position:absolute;bottom:-30px;left:0;right:0;height:60px;background:var(--bg);border-radius:30px 30px 0 0;}
+.home-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.25rem;}
+.home-greeting{font-size:13px;color:rgba(255,255,255,.7);font-weight:500;}
+.home-name{font-size:22px;font-weight:800;color:#fff;}
+.settings-btn{background:rgba(255,255,255,.2);border:none;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;flex-shrink:0;}
+
+.session-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.2);border-radius:20px;padding:5px 14px;font-size:12px;color:#fff;font-weight:600;margin-top:8px;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;animation:blink 1.2s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+
+.home-body{padding:1rem 1.25rem 2rem;flex:1;}
+
+/* STATUS CARDS */
+.status-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.25rem;}
+.status-card{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:14px;text-align:center;}
+.status-card.done-present{background:var(--green-bg);border-color:var(--green-border);}
+.status-card .sc-icon{font-size:24px;margin-bottom:4px;}
+.status-card .sc-val{font-size:20px;font-weight:800;font-family:var(--mono);}
+.status-card .sc-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px;}
+.status-card .sc-val.green{color:var(--green);}
+.status-card .sc-val.purple{color:var(--purple);}
+
+/* MAIN BUTTONS */
+.main-btn{width:100%;border:none;border-radius:20px;cursor:pointer;font-family:var(--font);transition:transform .12s,opacity .12s;-webkit-tap-highlight-color:transparent;overflow:hidden;margin-bottom:12px;position:relative;}
+.main-btn:active{transform:scale(.97);}
+.main-btn:disabled{opacity:.35;cursor:not-allowed;transform:none;}
+
+.btn-attend{background:linear-gradient(135deg,#16a34a,#22c55e);padding:0;}
+.btn-attend-inner{padding:22px 20px;display:flex;align-items:center;gap:14px;}
+.btn-attend.is-done{background:linear-gradient(135deg,#166534,#15803d);}
+.btn-recite{background:linear-gradient(135deg,#6366f1,#818cf8);padding:0;}
+.btn-recite-inner{padding:22px 20px;display:flex;align-items:center;gap:14px;}
+
+.btn-icon{font-size:32px;flex-shrink:0;}
+.btn-text{text-align:left;}
+.btn-title{font-size:18px;font-weight:800;color:#fff;display:block;}
+.btn-sub{font-size:12px;color:rgba(255,255,255,.75);display:block;margin-top:2px;}
+
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.3);transform:scale(0);animation:ripple .5s linear;}
+@keyframes ripple{to{transform:scale(4);opacity:0;}}
+
+/* RECITATION LOG */
+.rec-section{margin-top:.25rem;}
+.rec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.rec-header h3{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;}
+.rec-list{display:flex;flex-direction:column;gap:6px;}
+.rec-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;}
+.rec-num{font-size:13px;font-weight:700;color:var(--accent);font-family:var(--mono);}
+.rec-time{font-size:12px;color:var(--muted);}
+.rec-pts{font-size:12px;font-weight:700;color:var(--green);background:var(--green-bg);padding:2px 10px;border-radius:20px;}
+
+/* GRADE DISPLAY */
+.grade-display{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.grade-left .pts{font-size:28px;font-weight:800;font-family:var(--mono);color:var(--text);}
+.grade-left .pts-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+.grade-pill{padding:8px 18px;border-radius:12px;font-size:16px;font-weight:800;text-align:center;}
+.grade-pill-lbl{font-size:11px;color:var(--muted);text-align:center;margin-top:3px;}
+.gc-green{background:var(--green-bg);color:var(--green);}
+.gc-blue{background:var(--blue-bg);color:var(--blue);}
+.gc-yellow{background:var(--yellow-bg);color:var(--yellow);}
+.gc-red{background:var(--red-bg);color:var(--red);}
+.gc-purple{background:var(--purple-bg);color:var(--purple);}
+.gc-gray{background:var(--surface2);color:var(--muted);}
+
+/* NO SESSION */
+.no-session{background:var(--surface);border:1.5px solid var(--border);border-radius:20px;padding:2rem;text-align:center;margin-top:.5rem;}
+.no-session .ico{font-size:42px;margin-bottom:10px;}
+.no-session h3{font-size:16px;font-weight:700;margin-bottom:6px;}
+.no-session p{font-size:13px;color:var(--muted);line-height:1.6;}
+.checking-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--muted2);margin:0 2px;animation:bounce .8s infinite;}
+.checking-dot:nth-child(2){animation-delay:.15s;}
+.checking-dot:nth-child(3){animation-delay:.3s;}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);}40%{transform:translateY(-5px);}}
+
+/* SUCCESS FLASH */
+.flash{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(22,163,74,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;animation:flashIn .2s ease;pointer-events:none;}
+.flash.recite-flash{background:rgba(99,102,241,.95);}
+@keyframes flashIn{from{opacity:0;transform:scale(.9);}to{opacity:1;transform:scale(1);}}
+.flash-icon{font-size:80px;animation:pop .3s ease;}
+@keyframes pop{0%{transform:scale(0);}70%{transform:scale(1.2);}100%{transform:scale(1);}}
+.flash-text{font-size:24px;font-weight:800;color:#fff;margin-top:12px;}
+.flash-sub{font-size:14px;color:rgba(255,255,255,.8);margin-top:6px;}
+
+/* SETTINGS SCREEN */
+.settings-screen{background:var(--bg);}
+.settings-header{background:var(--surface);border-bottom:1px solid var(--border);padding:1rem 1.25rem;display:flex;align-items:center;gap:12px;}
+.back-btn{background:none;border:none;font-size:22px;cursor:pointer;padding:2px 6px;}
+.settings-title{font-size:17px;font-weight:700;}
+.settings-body{padding:1.25rem;}
+.settings-section{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:1rem;}
+.settings-row{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);font-size:14px;}
+.settings-row:last-child{border-bottom:none;}
+.settings-row-label{font-weight:600;color:var(--text);}
+.settings-row-val{color:var(--muted);font-size:13px;}
+.settings-row input{padding:7px 12px;border:1.5px solid var(--border2);border-radius:8px;font-size:14px;font-family:var(--font);color:var(--text);background:var(--surface2);width:180px;text-align:right;}
+.settings-row input:focus{outline:none;border-color:var(--accent);}
+.btn-save-settings{width:100%;padding:14px;font-size:15px;font-weight:700;border-radius:12px;border:none;background:var(--accent);color:#fff;cursor:pointer;font-family:var(--font);margin-top:.5rem;}
+.btn-danger-outline{width:100%;padding:12px;font-size:14px;font-weight:600;border-radius:12px;border:1.5px solid var(--border2);background:transparent;color:var(--red);cursor:pointer;font-family:var(--font);margin-top:8px;}
+
+/* INSTALL BANNER */
+.install-banner{background:var(--accent-bg);border:1.5px solid var(--accent);border-radius:14px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--accent);font-weight:600;}
+.install-banner .ico{font-size:20px;}
+</style>
+</head>
+<body>
+
+<!-- SETUP SCREEN -->
+<div class="screen active" id="setupScreen">
+  <div class="setup-screen">
+    <div class="setup-logo">🎓</div>
+    <div class="setup-title">ClassTrack</div>
+    <div class="setup-sub">Your attendance & recitation tracker.<br/>Set up once — tap every class.</div>
+    <div class="setup-card">
+      <h3>Enter your details once</h3>
+      <input class="inp" id="setupName" placeholder="Your full name" autocomplete="name" autocapitalize="words"/>
+      <input class="inp" id="setupUrl" placeholder="Supabase URL (from teacher)" type="url"/>
+      <input class="inp" id="setupKey" placeholder="Supabase Key (from teacher)"/>
+      <button class="btn-setup" onclick="doSetup()">Get Started →</button>
+      <div class="hint-small">Your name is saved on this phone — you won't need to type it again.</div>
+    </div>
+  </div>
+</div>
+
+<!-- HOME SCREEN -->
+<div class="screen" id="homeScreen">
+  <div class="home-header">
+    <div class="home-top">
+      <div>
+        <div class="home-greeting" id="greeting">Good morning,</div>
+        <div class="home-name" id="homeName">Student</div>
+      </div>
+      <button class="settings-btn" onclick="showSettings()">⚙️</button>
+    </div>
+    <div class="session-pill" id="sessionPill" style="display:none;">
+      <div class="live-dot"></div>
+      <span id="sessionLabel">Session active</span>
+    </div>
+  </div>
+
+  <div class="home-body">
+    <div id="installBanner" style="display:none;" class="install-banner">
+      <span class="ico">📲</span>
+      <span>Add to Home Screen for 1-tap access every class!</span>
+    </div>
+
+    <!-- NO SESSION STATE -->
+    <div id="noSessionState" class="no-session" style="display:none;">
+      <div class="ico">⏳</div>
+      <h3>No active session</h3>
+      <p>Your teacher hasn't opened a session yet. This will update automatically.</p>
+      <div style="margin-top:12px;">
+        <div class="checking-dot"></div>
+        <div class="checking-dot"></div>
+        <div class="checking-dot"></div>
+      </div>
+    </div>
+
+    <!-- ACTIVE SESSION STATE -->
+    <div id="activeState" style="display:none;">
+      <div class="status-row">
+        <div class="status-card" id="attendCard">
+          <div class="sc-icon">📋</div>
+          <div class="sc-val" id="attendVal" style="color:var(--muted2)">—</div>
+          <div class="sc-lbl">Attendance</div>
+        </div>
+        <div class="status-card">
+          <div class="sc-icon">🙋</div>
+          <div class="sc-val purple" id="recCount">0</div>
+          <div class="sc-lbl">Recitations</div>
+        </div>
+      </div>
+
+      <button class="main-btn btn-attend" id="attendBtn" onclick="tapPresent(event)">
+        <div class="btn-attend-inner">
+          <span class="btn-icon" id="attendIcon">👋</span>
+          <div class="btn-text">
+            <span class="btn-title" id="attendTitle">I Am Present</span>
+            <span class="btn-sub" id="attendSub">Tap to mark your attendance</span>
+          </div>
+        </div>
+      </button>
+
+      <button class="main-btn btn-recite" id="reciteBtn" onclick="tapRecite(event)" disabled>
+        <div class="btn-recite-inner">
+          <span class="btn-icon">🙋</span>
+          <div class="btn-text">
+            <span class="btn-title">I Recited!</span>
+            <span class="btn-sub" id="reciteSub">Mark each time you recite</span>
+          </div>
+        </div>
+      </button>
+
+      <div id="gradeSection" style="display:none;">
+        <div class="grade-display">
+          <div class="grade-left">
+            <div class="pts" id="ptsDisplay">0</div>
+            <div class="pts-lbl">Points earned</div>
+          </div>
+          <div>
+            <div class="grade-pill" id="gradePill">—</div>
+            <div class="grade-pill-lbl" id="gradeLabel">—</div>
+          </div>
+        </div>
+
+        <div class="rec-section">
+          <div class="rec-header">
+            <h3>Recitation log</h3>
+          </div>
+          <div class="rec-list" id="recList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS SCREEN -->
+<div class="screen" id="settingsScreen">
+  <div class="settings-header">
+    <button class="back-btn" onclick="showHome()">←</button>
+    <div class="settings-title">Settings</div>
+  </div>
+  <div class="settings-body">
+    <div class="settings-section">
+      <div class="settings-row">
+        <span class="settings-row-label">Your name</span>
+        <input id="editName" type="text" autocapitalize="words"/>
+      </div>
+      <div class="settings-row">
+        <span class="settings-row-label">Supabase URL</span>
+        <input id="editUrl" type="url"/>
+      </div>
+      <div class="settings-row">
+        <span class="settings-row-label">Supabase Key</span>
+        <input id="editKey" type="text"/>
+      </div>
+    </div>
+    <button class="btn-save-settings" onclick="saveSettings()">Save Changes</button>
+    <button class="btn-danger-outline" onclick="resetApp()">Reset App</button>
+  </div>
+</div>
+
+<!-- FLASH OVERLAY -->
+<div id="flash" style="display:none;"></div>
+
+<script>
+const STORE={
+  get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+};
+
+let CFG={url:'',key:'',table:'class_records'};
+let ME={name:'',rowId:null,present:false,recitations:[],session:null,gradeRanges:[],ptsPerRecitation:1};
+let pollTimer=null;
+
+function load(){
+  const c=STORE.get('ct_cfg');if(c)CFG={...CFG,...c};
+  const m=STORE.get('ct_me');if(m)ME={...ME,...m};
+}
+function save(){STORE.set('ct_cfg',CFG);STORE.set('ct_me',ME);}
+load();
+
+async function sb(method,path,body){
+  const r=await fetch(CFG.url+'/rest/v1/'+path,{
+    method,
+    headers:{'apikey':CFG.key,'Authorization':'Bearer '+CFG.key,'Content-Type':'application/json','Prefer':'return=representation'},
+    body:body?JSON.stringify(body):undefined
+  });
+  if(!r.ok){const t=await r.text();throw new Error(t);}
+  return r.status===204?[]:r.json();
+}
+
+function getGrade(pts){
+  for(const r of ME.gradeRanges){if(pts>=r.min&&pts<=r.max)return r;}
+  return{label:'No grade',grade:'—',color:'gray'};
+}
+function totalPts(){return ME.recitations.length*ME.ptsPerRecitation;}
+
+// ── INIT ────────────────────────────────────────────────────────────────────
+function init(){
+  if(!CFG.url||!CFG.key||!ME.name){
+    show('setupScreen');return;
+  }
+  show('homeScreen');
+  updateGreeting();
+  document.getElementById('homeName').textContent=ME.name;
+  checkInstallable();
+  startSession();
+}
+
+async function doSetup(){
+  const name=document.getElementById('setupName').value.trim();
+  const url=document.getElementById('setupUrl').value.trim().replace(/\/$/,'');
+  const key=document.getElementById('setupKey').value.trim();
+  if(!name){alert('Please enter your name.');return;}
+  if(!url||!key){alert('Please enter the Supabase URL and Key from your teacher.');return;}
+  CFG.url=url;CFG.key=key;ME.name=name;
+  save();
+  try{
+    await sb('GET',CFG.table+'?limit=1');
+    init();
+  }catch(e){alert('Could not connect. Check the URL and Key with your teacher.');}
+}
+
+// ── SCREENS ─────────────────────────────────────────────────────────────────
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function showSettings(){
+  document.getElementById('editName').value=ME.name;
+  document.getElementById('editUrl').value=CFG.url;
+  document.getElementById('editKey').value=CFG.key;
+  show('settingsScreen');
+}
+function showHome(){show('homeScreen');}
+function saveSettings(){
+  ME.name=document.getElementById('editName').value.trim()||ME.name;
+  CFG.url=document.getElementById('editUrl').value.trim().replace(/\/$/,'');
+  CFG.key=document.getElementById('editKey').value.trim();
+  save();document.getElementById('homeName').textContent=ME.name;showHome();
+}
+function resetApp(){
+  if(!confirm('Reset app? You will need to enter your details again.'))return;
+  localStorage.clear();location.reload();
+}
+
+// ── SESSION ──────────────────────────────────────────────────────────────────
+async function fetchSession(){
+  const rows=await sb('GET',CFG.table+'?student_name=eq.__SESSION__&status=eq.open&order=recorded_at.desc&limit=1');
+  return rows[0]||null;
+}
+
+async function startSession(){
+  try{
+    const sess=await fetchSession();
+    if(sess){
+      // New session? Reset state
+      if(!ME.session||ME.session.session_id!==sess.session_id){
+        ME.present=false;ME.recitations=[];ME.rowId=null;
+        ME.session=sess;
+        try{ME.gradeRanges=JSON.parse(sess.grade_label||'[]');}catch(e){ME.gradeRanges=[];}
+        ME.ptsPerRecitation=sess.recitations||1;
+        save();
+      }
+      showActiveSession(sess);
+      startPoll();
+    } else {
+      showNoSession();
+      startPoll();
+    }
+  }catch(e){showNoSession();}
+}
+
+function showActiveSession(sess){
+  document.getElementById('noSessionState').style.display='none';
+  document.getElementById('activeState').style.display='block';
+  document.getElementById('sessionPill').style.display='inline-flex';
+  document.getElementById('sessionLabel').textContent=sess.subject+' · '+sess.date;
+  updateUI();
+}
+
+function showNoSession(){
+  document.getElementById('noSessionState').style.display='block';
+  document.getElementById('activeState').style.display='none';
+  document.getElementById('sessionPill').style.display='none';
+}
+
+function updateUI(){
+  // Attendance button
+  const attendBtn=document.getElementById('attendBtn');
+  const attendIcon=document.getElementById('attendIcon');
+  const attendTitle=document.getElementById('attendTitle');
+  const attendSub=document.getElementById('attendSub');
+  const attendCard=document.getElementById('attendCard');
+  const attendVal=document.getElementById('attendVal');
+
+  if(ME.present){
+    attendBtn.classList.add('is-done');
+    attendBtn.disabled=true;
+    attendIcon.textContent='✅';
+    attendTitle.textContent='Marked Present!';
+    attendSub.textContent='Attendance recorded';
+    attendCard.classList.add('done-present');
+    attendVal.textContent='✓';
+    attendVal.style.color='var(--green)';
+    document.getElementById('reciteBtn').disabled=false;
+  } else {
+    attendBtn.classList.remove('is-done');
+    attendBtn.disabled=false;
+    attendIcon.textContent='👋';
+    attendTitle.textContent='I Am Present';
+    attendSub.textContent='Tap to mark your attendance';
+    attendCard.classList.remove('done-present');
+    attendVal.textContent='—';
+    attendVal.style.color='var(--muted2)';
+    document.getElementById('reciteBtn').disabled=true;
+  }
+
+  // Recitation count
+  const cnt=ME.recitations.length;
+  document.getElementById('recCount').textContent=cnt;
+  document.getElementById('reciteSub').textContent=cnt>0?`${cnt} recitation${cnt>1?'s':''} today`:'Mark each time you recite';
+
+  // Grade section
+  if(cnt>0){
+    document.getElementById('gradeSection').style.display='block';
+    const pts=totalPts();
+    const g=getGrade(pts);
+    document.getElementById('ptsDisplay').textContent=pts;
+    const pill=document.getElementById('gradePill');
+    pill.textContent=g.grade;
+    pill.className='grade-pill gc-'+g.color;
+    document.getElementById('gradeLabel').textContent=g.label;
+
+    // Log
+    const list=document.getElementById('recList');
+    list.innerHTML=ME.recitations.map((t,i)=>`
+      <div class="rec-item">
+        <span class="rec-num">#${i+1}</span>
+        <span style="font-size:13px;color:var(--muted)">${t}</span>
+        <span class="rec-pts">+${ME.ptsPerRecitation}pt</span>
+      </div>`).join('');
+  } else {
+    document.getElementById('gradeSection').style.display='none';
+  }
+}
+
+// ── TAPS ─────────────────────────────────────────────────────────────────────
+async function tapPresent(e){
+  if(ME.present)return;
+  addRipple(e);
+  ME.present=true;
+  updateUI();
+  // Save to DB
+  try{
+    const pts=totalPts();
+    const g=getGrade(pts);
+    const payload={
+      session_id:ME.session.session_id,subject:ME.session.subject,
+      student_name:ME.name,status:'present',
+      recitations:0,points:0,grade_label:'—',grade_code:'—',
+      date:ME.session.date
+    };
+    const rows=await sb('POST',CFG.table,payload);
+    if(rows.length)ME.rowId=rows[0].id;
+    save();
+    showFlash('✅','Present!','Attendance recorded','');
+  }catch(er){ME.present=false;updateUI();alert('Error: '+er.message);}
+}
+
+async function tapRecite(e){
+  if(!ME.present)return;
+  addRipple(e);
+  const now=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  ME.recitations.push(now);
+  const pts=totalPts();
+  const g=getGrade(pts);
+  updateUI();
+  try{
+    if(ME.rowId){
+      await sb('PATCH',CFG.table+'?id=eq.'+ME.rowId,{
+        recitations:ME.recitations.length,points:pts,
+        status:'recited',grade_label:g.label,grade_code:g.grade
+      });
+    }
+    save();
+    showFlash('🙋','Recitation #'+ME.recitations.length,'Points earned: '+pts,'');
+  }catch(er){ME.recitations.pop();updateUI();alert('Error: '+er.message);}
+}
+
+function addRipple(e){
+  const btn=e.currentTarget;
+  const r=document.createElement('span');
+  r.className='ripple';
+  const rect=btn.getBoundingClientRect();
+  const size=Math.max(rect.width,rect.height);
+  r.style.cssText=`width:${size}px;height:${size}px;left:${(e.clientX||rect.left+rect.width/2)-rect.left-size/2}px;top:${(e.clientY||rect.top+rect.height/2)-rect.top-size/2}px;`;
+  btn.appendChild(r);
+  setTimeout(()=>r.remove(),600);
+}
+
+function showFlash(icon,text,sub,type){
+  const f=document.getElementById('flash');
+  f.className=type==='recite'?'flash recite-flash':'flash';
+  f.innerHTML=`<div class="flash-icon">${icon}</div><div class="flash-text">${text}</div><div class="flash-sub">${sub}</div>`;
+  f.style.display='flex';
+  setTimeout(()=>f.style.display='none',1200);
+}
+
+// ── POLL ─────────────────────────────────────────────────────────────────────
+function startPoll(){
+  if(pollTimer)clearInterval(pollTimer);
+  pollTimer=setInterval(async()=>{
+    try{
+      const sess=await fetchSession();
+      if(sess){
+        if(!ME.session||ME.session.session_id!==sess.session_id){
+          ME.present=false;ME.recitations=[];ME.rowId=null;
+          ME.session=sess;
+          try{ME.gradeRanges=JSON.parse(sess.grade_label||'[]');}catch(e){ME.gradeRanges=[];}
+          ME.ptsPerRecitation=sess.recitations||1;
+          save();
+        }
+        showActiveSession(sess);
+      } else {
+        showNoSession();
+      }
+    }catch(e){}
+  },5000);
+}
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+function updateGreeting(){
+  const h=new Date().getHours();
+  const g=h<12?'Good morning,':h<17?'Good afternoon,':'Good evening,';
+  document.getElementById('greeting').textContent=g;
+}
+
+function checkInstallable(){
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
+  if(!isStandalone){
+    const banner=document.getElementById('installBanner');
+    banner.style.display='flex';
+    if(isIOS)banner.querySelector('span:last-child').textContent='Tap the Share button → "Add to Home Screen" for 1-tap access!';
+  }
+}
+
+// ── START ─────────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
